@@ -1,0 +1,20 @@
+{
+  "name": "dreamskin-panel",
+  "version": "0.1.0",
+  "description": "Browse the local Dream Skin theme library and the two managed Codex desktops.",
+  "author": {
+    "name": "Local"
+  },
+  "interface": {
+    "displayName": "Dream Skin 换肤",
+    "shortDescription": "在聊天右侧浏览与切换外观",
+    "longDescription": "在本机读取 Dream Skin 主题库、当前外观和 OpenAI/Magpie 两个桌面的状态，确认后同步换肤。",
+    "developerName": "Local",
+    "category": "Productivity",
+    "capabilities": [
+      "Workflow"
+    ],
+    "defaultPrompt": "打开 Dream Skin 换肤面板。"
+  },
+  "mcpServers": "./mcp.json"
+}
