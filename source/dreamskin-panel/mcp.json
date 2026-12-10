@@ -5,8 +5,7 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "${PLUGIN_ROOT}/mcp.mjs",
-        "E:/setup/codex/Codex Dream Skin"
+        "${PLUGIN_ROOT}/mcp.mjs"
       ]
     }
   }

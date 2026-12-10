@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('Apply', 'Import', 'Image', 'Community', 'Pause', 'Resume',
@@ -22,7 +22,8 @@ $ErrorActionPreference = 'Stop'
 # <root>\source\local-install\codex-panel in the repository, so walk up to the
 # folder that actually holds the engine.
 $productRoot = $env:DREAMSKIN_PRODUCT_ROOT
-if ($productRoot -and -not (Test-Path -LiteralPath (Join-Path $productRoot 'Data\engine\scripts\theme-windows.ps1') -PathType Leaf)) {
+$anchorState = $env:DREAMSKIN_STATE_ROOT
+if ($productRoot -and -not $anchorState -and -not (Test-Path -LiteralPath (Join-Path $productRoot 'Data\engine\scripts\theme-windows.ps1') -PathType Leaf)) {
     $productRoot = $null
 }
 $probe = $PSScriptRoot
@@ -36,7 +37,7 @@ for ($index = 0; -not $productRoot -and $index -lt 4; $index++) {
 }
 if (-not $productRoot) { throw 'The Dream Skin product root was not found.' }
 $sourceRoot = Join-Path $productRoot 'source'
-$stateRoot = Join-Path $productRoot 'Data'
+$stateRoot = if ($env:DREAMSKIN_STATE_ROOT) { $env:DREAMSKIN_STATE_ROOT } else { Join-Path $productRoot 'Data' }
 $engineScripts = Join-Path $stateRoot 'engine\scripts'
 $utf8 = New-Object Text.UTF8Encoding($false)
 $env:DREAMSKIN_STATE_ROOT = $stateRoot
@@ -79,6 +80,9 @@ try {
         if ($port -le 0 -or $browserId -notmatch '^[0-9a-fA-F-]{36}$') { return }
         $injector = Join-Path $engineScripts 'injector.mjs'
         $nodeExecutable = Join-Path $productRoot 'Dependencies\Node\node.exe'
+        if (-not (Test-Path -LiteralPath $nodeExecutable -PathType Leaf)) {
+            $nodeExecutable = (Get-Command node.exe -CommandType Application -TotalCount 1 -ErrorAction Stop).Source
+        }
         if (-not (Test-Path -LiteralPath $nodeExecutable -PathType Leaf)) { return }
         $running = Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object {
             $_.CommandLine -and $_.CommandLine -like '*injector.mjs*' -and
@@ -387,7 +391,10 @@ try {
         }
         'Close' {
             if ($Port -lt 1024 -or $Port -gt 65535) { throw 'A desktop port is required.' }
-            $closeScript = Join-Path $sourceRoot 'local-install\Close-DreamSkinDesktop.ps1'
+            $closeScript = Join-Path (Split-Path -Parent $PSScriptRoot) 'local-install\Close-DreamSkinDesktop.ps1'
+            if (-not (Test-Path -LiteralPath $closeScript -PathType Leaf)) {
+                $closeScript = Join-Path $sourceRoot 'local-install\Close-DreamSkinDesktop.ps1'
+            }
             if (-not (Test-Path -LiteralPath $closeScript -PathType Leaf)) { throw 'The close helper is missing.' }
             $previousPreference = $ErrorActionPreference
             $ErrorActionPreference = 'Continue'

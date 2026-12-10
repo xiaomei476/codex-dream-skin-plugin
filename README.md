@@ -1,33 +1,35 @@
-# Codex Dream Skin 换肤插件
+# Codex Dream Skin 扩展
 
-在 Codex 聊天右侧查看 Dream Skin 主题库和当前外观，切换背景、透明度和主题。适用于已安装 Dream Skin Windows 引擎的用户。
+三个 Windows 组件共用 Dream Skin 引擎。
 
-## 安装
+| 组件 | 源码 | 用途 |
+| --- | --- | --- |
+| Codex OpenAI | [桌面启动和自动思考档](source/local-install/README.md#codex-openai) | 以官方 Codex 账号启动并应用主题 |
+| Codex Magpie | [备用桌面和本地目录](source/local-install/README.md#codex-magpie) | 通过单独的本机 Magpie 配置启动备用桌面 |
+| Dream Skin 网页面板 | [面板源码](source/dreamskin-panel/) | 在 Codex 聊天侧栏或本机浏览器切换主题、背景和透明度 |
 
-1. 按 [Dream Skin Windows 安装说明](https://github.com/Fei-Away/Codex-Dream-Skin/blob/main/docs/install-windows.md)准备引擎。插件需要能访问安装目录内的 `Data/engine/scripts/theme-windows.ps1`。确认引擎支持当前 Codex 版本。
-2. 安装 Node.js 24，确保 `node.exe` 在 PATH。Windows 默认产品目录为 `E:/setup/codex/Codex Dream Skin`。使用其他位置时，在启动 Codex 的环境设 `DREAMSKIN_PRODUCT_ROOT` 为实际目录。
-3. 在 Codex 添加仓库根目录为本地插件市场，从市场安装「Dream Skin 换肤」。打开聊天右侧标签页，选择换肤面板。
+## 网页面板
 
-```powershell
+1. 先按 [Dream Skin Windows 安装说明](https://github.com/Fei-Away/Codex-Dream-Skin/blob/main/docs/install-windows.md)安装兼容的引擎。将 DREAMSKIN_PRODUCT_ROOT 设为你的产品目录。目录下默认用 Data/engine/scripts。已有独立状态目录时，再设 DREAMSKIN_STATE_ROOT。
+2. 安装 Node.js 24。在仓库根目录添加本地插件市场，然后安装换肤面板。
+3. 打开 Codex 聊天右侧标签页，选择 Dream Skin 换肤。
+
+~~~powershell
+$env:DREAMSKIN_PRODUCT_ROOT = 'C:\Tools\CodexDreamSkin'
 codex plugin marketplace add .
 codex plugin add dreamskin-panel@dreamskin-panel-local
-```
+~~~
 
-本仓库提供插件与本机操作桥接。安装状态、主题、壁纸和 Codex 账户数据由本机 Dream Skin 管理。
-
-## 独立浏览器面板
-
-```powershell
-$env:DREAMSKIN_PRODUCT_ROOT = 'E:/setup/codex/Codex Dream Skin'
-node ./source/dreamskin-panel/panel-server.mjs
-```
-
-用浏览器访问 `http://127.0.0.1:9339/`。端口可通过 `DREAMSKIN_PANEL_PORT` 指定。
+也可以从仓库根目录运行 node ./source/dreamskin-panel/panel-server.mjs，在浏览器打开 [本机面板](http://127.0.0.1:9339/)。关闭终端即可停止面板。进程可用 DREAMSKIN_PANEL_PORT 改用另一个回环端口。
 
 ## 验证
 
-```powershell
+~~~powershell
 node ./source/dreamskin-panel/verify.mjs
-```
+node --test ./source/local-install/tests/openai-effort.test.mjs
+py -3 -B ./source/local-install/tests/test-sidebar-project-sync.py
+~~~
 
-该命令验证 MCP 注册、面板资源和本机浏览器入口。主题实际应用还需引擎和受支持的 Codex 桌面窗口。项目基于 [Codex Dream Skin](https://github.com/Fei-Away/Codex-Dream-Skin)，保留上游 MIT 许可。
+这些检查覆盖面板入口、进程配置和侧栏同步逻辑。实际换肤和双桌面显示需要在装有 Codex 与 Dream Skin 的 Windows 会话里另行验证。
+
+项目基于 [Codex Dream Skin](https://github.com/Fei-Away/Codex-Dream-Skin)，保留上游 MIT 许可。源代码之外的主题、凭据、会话、构建文件和机器专用配置由本地安装维护。
